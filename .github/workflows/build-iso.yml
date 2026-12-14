@@ -1,0 +1,31 @@
+name: Build NexoOS ISO
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-iso:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential clang lld nasm xorriso git curl
+      - name: Build bootable ISO
+        run: |
+          make TOOLCHAIN=llvm
+          cp template-x86_64.iso NexoOS-x86_64.iso
+      - name: Upload ISO
+        uses: actions/upload-artifact@v4
+        with:
+          name: NexoOS-x86_64-ISO
+          path: NexoOS-x86_64.iso
+          if-no-files-found: error
+          retention-days: 14
